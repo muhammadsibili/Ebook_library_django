@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ crud.story_title }} - E-Book Library</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-uppercase" href="{% url 'home_view' %}">E-Book Library</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="{% url 'home_view' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'my_novel' %}">My Novels</a></li>
+
+        </ul>
+      </div>
+      <form class="d-flex" role="search" method="get" action="{% url 'search_bar' %}">
+          <input class="form-control me-2" type="search" name="q" placeholder="Search books..." aria-label="Search">
+          <button class="btn btn-warning" type="submit">Search</button>
+        </form>
+
+    </div>
+  </nav>
+
+  <div class="container my-5">
+
+    <!-- Story Card -->
+    <div class="card shadow-sm border-0 text-center">
+      <div class="row g-0 align-items-center">
+        <div class="col-md-4 p-4">
+          {% if crud.uplode_image %}
+          <img src="{{ crud.uplode_image.url }}" class="img-fluid rounded shadow" alt="{{ crud.novel_title }}">
+          {% else %}
+          <img src="{% static 'default-image.jpg' %}" class="img-fluid rounded shadow" alt="Default Book Cover">
+          {% endif %}
+        </div>
+
+        <div class="col-md-8 p-5">
+          <h3 class="fw-bold mt-3">{{ crud.novel_title }}</h3>
+          <p class="text-muted mb-1">Written by: {{ crud.author_name }}</p>
+          <p class="small text-secondary">
+            Category: {{ crud.novel_category }} | Uploaded on: {{ crud.uplode_date }}
+          </p>
+
+          <!-- Action Buttons -->
+      <div class="d-flex justify-content-center gap-3 mt-3">
+            <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
+              <i class="bi bi-heart"></i>{{count}}
+            </button>
+            <form method="post" action="{% url 'watch_later' %}">
+              {% csrf_token %}
+              <input type="hidden" name="novel_id" value="{{ crud.id }}">
+              <button type="submit" class="btn btn-outline-warning btn-sm d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history"></i>
+                <span>Add to Watch Later</span>
+                <span class="badge bg-warning text-dark">{{count}}</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Update & Delete Buttons -->
+          <div class="d-flex justify-content-center gap-3 mt-4">
+            <a href="{% url 'update_novel' crud.id %}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-pencil-square"></i> Update Novel
+            </a>
+            <a href="{% url 'delete_novel' crud.id %}" class="btn btn-outline-danger btn-sm"
+              onclick="return confirm('Are you sure you want to delete this story?');">
+              <i class="bi bi-trash3"></i> Delete Novel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Content -->
+    <!-- <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body" style="background-color:#fffdf8; border-radius:10px;">
+        <h5 class="fw-semibold mb-3 text-center">Novel</h5>
+        <div class="p-3 border rounded" style="height:350px; overflow-y:auto; background-color:white;">
+          <p class="mb-0 text-justify fs-5">{{ crud.novel_content }}</p>
+        </div>
+      </div>
+
+    </div>
+    Pagination
+    <div class="d-flex justify-content-center mt-3">
+      <ul class="pagination mb-0">
+        <li class="page-item disabled"><a class="page-link">Previous</a></li>
+        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+      </ul>
+    </div> -->
+      <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body" style="background-color:#fffdf8; border-radius:10px;">
+        <h5 class="fw-semibold mb-3 text-center">Story</h5>
+        <div class="p-3 border rounded" style="min-height:350px; background-color:white;">
+          {% for part in page_obj %}
+          <p class="fs-5 text-justify">{{ part }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-3">
+          <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item active">
+              <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!--comment section -->
+    <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body">
+        <h5 class="fw-semibold mb-3">Comments</h5>
+        <!-- Comment List with Scroll -->
+        <div class="p-2 border rounded" style="max-height:350px; overflow-y:auto; background-color:#f8f9fa;">
+          <ul class="list-group list-group-flush">
+            {% for cmt in comment %}
+            <li class="list-group-item">
+              <strong>Date :({{cmt.added_on}})  |  {{cmt.user.username}}</strong>: {{cmt.comment}}
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted">No comments yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white text-center py-3 mt-5">
+    <small>© 2025 E-Book Library</small>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

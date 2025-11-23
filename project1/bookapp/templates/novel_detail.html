@@ -1,0 +1,233 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Detail - E-Book Library</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* Watch Later badge style */
+    .badge-count {
+      background-color: #ffc107;
+      color: #000;
+      font-size: 0.75rem;
+      position: absolute;
+      top: 4px;
+      right: -10px;
+      padding: 3px 6px;
+      border-radius: 50%;
+      font-weight: 600;
+    }
+
+    .nav-link {
+      position: relative;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-uppercase" href="#">E-Book Library</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="{% url 'home_view' %}">Home</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="booksDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              Books
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="booksDropdown">
+              <li><a class="dropdown-item" href="{% url 'all_story' %}">Stories</a></li>
+              <li><a class="dropdown-item" href="{% url 'all_novel' %}">Novels</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              Categories
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="categoriesDropdown">
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'drama' %}">Drama</a></li>
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'mystery' %}">Mystery</a></li>
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'romance' %}">Romance</a></li>
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'adventure' %}">Adventure</a></li>
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'horror' %}">Horror</a></li>
+              <li><a class="dropdown-item" href="{% url 'novel_category' 'science_fiction' %}">Science-Fiction</a></li>
+            </ul>
+          </li>
+          <li class="nav-item position-relative">
+            <a class="nav-link" href="{% url 'watch_later' %}">
+              Watch Later
+              <span class="badge-count">{{count}}</span>
+            </a>
+          </li>
+
+        </ul>
+
+        <!-- Search bar -->
+       <form class="d-flex" role="search" method="get" action="{% url 'search_bar' %}">
+          <input class="form-control me-2" type="search" name="q" placeholder="Search books..." aria-label="Search">
+          <button class="btn btn-warning" type="submit">Search</button>
+        </form>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book Detail Section -->
+  <div class="container my-5">
+    <div class="card shadow-sm border-0 text-center">
+      <div class="row g-0 align-items-center">
+        <div class="col-md-4 p-4">
+          <img src="{{novel_detail.uplode_image.url}}" class="img-fluid rounded shadow" alt="Book Cover">
+        </div>
+
+        <div class="col-md-5 p-5">
+          <h3 class="fw-bold mt-3">{{novel_detail.novel_title}}</h3>
+          <p class="text-muted mb-1">Written by : {{novel_detail.author_name}}</p>
+          <p class="small text-secondary">Category : {{novel_detail.novel_category}} | Uploaded on :
+            {{novel_detail.uplode_date}}</p>
+
+          <!-- Action Buttons -->
+          <div class="d-flex justify-content-center gap-3 mt-3">
+            <form action="{% url 'novel_likes' id=novel_detail.id %}" method="post">
+
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger">
+                {% if request.user in novel_detail.likes_novel.all %}
+                ❤️ Unlike
+                {% else %}
+                🤍 Like
+                {% endif %}
+              </button>
+              <span>Likes: {{ novel_detail.total_likes }} </span>
+            </form>
+
+            <form method="post" action="{% url 'watch_later' %}">
+              {% csrf_token %}
+              <input type="hidden" name="novel_id" value="{{ novel_detail.id }}">
+              <button type="submit" class="btn btn-outline-warning btn-sm d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history"></i>
+                <span>Add to Watch Later</span>
+                <span class="badge bg-warning text-dark">{{count}}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Reading Section -->
+    <!-- <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body" style="background-color:#fffdf8; border-radius:10px;">
+        <h5 class="fw-semibold mb-3 text-center">Novel</h5>
+        <div class="p-3 border rounded" style="height:350px; overflow-y:auto; background-color:white;">
+          <p class="mb-0 text-justify fs-5">
+            {{novel_detail.novel_content}}
+          </p>
+        </div>
+
+        <!- Pagination -->
+        <!-- <div class="d-flex justify-content-center mt-3">
+          <ul class="pagination mb-0">
+            <li class="page-item disabled"><a class="page-link">Previous</a></li>
+            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item"><a class="page-link" href="#">Next</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>  -->
+      <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body" style="background-color:#fffdf8; border-radius:10px;">
+        <h5 class="fw-semibold mb-3 text-center">Story</h5>
+        <div class="p-3 border rounded" style="min-height:350px; background-color:white;">
+          {% for part in page_obj %}
+          <p class="fs-5 text-justify">{{ part }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-3">
+          <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item active">
+              <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comment Section -->
+    <div class="card shadow-sm border-0 mt-4">
+      <div class="card-body">
+        <h5 class="fw-semibold mb-3">Comments</h5>
+
+        <!-- Comment Form -->
+        <form method="post" action="{% url 'novel_comment' novel_detail.id %}" class="mb-4">
+          {% csrf_token %}
+          <div class="input-group">
+            <input type="text" name="comment" class="form-control" placeholder="Write a comment..." required>
+            <button class="btn btn-primary" type="submit">Post</button>
+          </div>
+        </form>
+
+        <!-- Comment List with Scroll -->
+        <div class="p-2 border rounded" style="max-height:350px; overflow-y:auto; background-color:#f8f9fa;">
+          <ul class="list-group list-group-flush">
+            {% for cmt in novel_cmt %}
+            <li class="list-group-item">
+              <strong>Date :({{cmt.added_on}})  |  {{cmt.user.username}}</strong>: {{cmt.comment}}
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted">No comments yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white text-center py-3 mt-5">
+    <small>© 2025 E-Book Library</small>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
